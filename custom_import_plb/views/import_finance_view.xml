@@ -1,0 +1,76 @@
+<odoo>
+    <record id="view_import_finance_tree" model="ir.ui.view">
+        <field name="name">import.finance.tree</field>
+        <field name="model">import.finance</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'paid'" decoration-danger="state == 'unpaid' and due_date &lt; current_date">
+                <field name="job_id"/>
+                <field name="type"/>
+                <field name="billing_code"/>
+                <field name="amount" sum="Total Nominal"/>
+                <field name="due_date"/>
+                <field name="payment_date" optional="show"/>
+                <field name="state" widget="badge"/>
+                
+                <button name="action_mark_paid" string="Bayar" type="object" 
+                        icon="fa-check" class="btn-success"
+                        attrs="{'invisible': [('state', '=', 'paid')]}"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_finance_form" model="ir.ui.view">
+        <field name="name">import.finance.form</field>
+        <field name="model">import.finance</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_mark_paid" string="Konfirmasi Pembayaran" type="object" 
+                            class="oe_highlight" states="unpaid"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Informasi Tagihan">
+                            <field name="job_id" readonly="1"/>
+                            <field name="type"/>
+                            <field name="billing_code"/>
+                            <field name="amount"/>
+                            <field name="due_date"/>
+                        </group>
+                        <group string="Konfirmasi Pembayaran">
+                            <field name="payment_date"/>
+                            <field name="notes" placeholder="Catatan transfer..."/>
+                            
+                            <field name="payment_filename" invisible="1"/>
+                            <field name="payment_proof" widget="binary" filename="payment_filename"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_import_finance_search" model="ir.ui.view">
+        <field name="name">import.finance.search</field>
+        <field name="model">import.finance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="job_id"/>
+                <field name="billing_code"/>
+                <filter string="Belum Lunas" name="unpaid" domain="[('state', '=', 'unpaid')]"/>
+                <filter string="Sudah Lunas" name="paid" domain="[('state', '=', 'paid')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Job" name="group_job" context="{'group_by': 'job_id'}"/>
+                    <filter string="Tipe" name="group_type" context="{'group_by': 'type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_import_finance" model="ir.actions.act_window">
+        <field name="name">Billing &amp; Cost</field>
+        <field name="res_model">import.finance</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_unpaid': 1}</field> </record>
+</odoo>

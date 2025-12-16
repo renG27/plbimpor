@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="view_import_kurs_kemenkeu_tree" model="ir.ui.view">
+        <field name="name">import.kurs.kemenkeu.tree</field>
+        <field name="model">import.kurs.kemenkeu</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'draft'" decoration-bf="state == 'confirmed'">
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="name"/>
+                <field name="confirmed_uid" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_kurs_kemenkeu_form" model="ir.ui.view">
+        <field name="name">import.kurs.kemenkeu.form</field>
+        <field name="model">import.kurs.kemenkeu</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_fetch_kemenkeu" string="⚡ Ambil dari Web Kemenkeu" 
+                            type="object" class="oe_highlight btn-warning" 
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    
+                    <button name="action_confirm" string="✅ Confirm &amp; Lock" 
+                            type="object" class="oe_highlight"
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                            
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Nomor SK / Referensi"/>
+                        <h1><field name="name" placeholder="Contoh: KMK No. 12/2025" attrs="{'readonly': [('state', '=', 'confirmed')]}"/></h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Periode Berlaku">
+                            <field name="start_date" attrs="{'readonly': [('state', '=', 'confirmed')]}"/>
+                            <field name="end_date" attrs="{'readonly': [('state', '=', 'confirmed')]}"/>
+                            <field name="source_url" widget="url" readonly="1"/>
+                        </group>
+                        <group string="Audit &amp; Bukti (Wajib)">
+                            <field name="evidence_file" widget="binary" filename="evidence_name" 
+                                   attrs="{'readonly': [('state', '=', 'confirmed')]}"/>
+                            <field name="evidence_name" invisible="1"/>
+                            
+                            <field name="is_verified" widget="boolean_toggle" 
+                                   attrs="{'readonly': [('state', '=', 'confirmed')]}"/>
+                                   
+                            <field name="confirmed_uid" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+                            <field name="confirmed_date" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Daftar Mata Uang">
+                            <field name="line_ids" attrs="{'readonly': [('state', '=', 'confirmed')]}">
+                                <tree editable="bottom">
+                                    <field name="valuta_id" options="{'no_create': True}"/>
+                                    <field name="kemenkeu_alias" optional="show" decoration-info="1"/>
+                                    <field name="rate"/>
+                                </tree>
+                            </field>
+                        </page>
+                        
+                        <page string="🔧 Konfigurasi Scraper" attrs="{'invisible': [('state', '!=', 'draft')]}">
+                                <div class="alert alert-info w-100" role="alert">
+                                    <strong>Panduan:</strong>
+                                    <p>Jika website Kemenkeu berubah posisi kolom, ubah angka di bawah ini.</p>
+                                    <p>Perhitungan dimulai dari <strong>0</strong> (kolom paling kiri).</p>
+                                </div>
+                            <group>
+                                <group string="Koordinat Kolom">
+                                    <field name="scrape_index_code"/> <field name="scrape_index_rate"/>
+                                </group>
+                                <group string="Info Website">
+                                    <field name="source_url"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_import_kurs_kemenkeu" model="ir.actions.act_window">
+        <field name="name">Kurs Pajak (Kemenkeu)</field>
+        <field name="res_model">import.kurs.kemenkeu</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Buat Data Kurs Pajak Mingguan Baru
+            </p>
+            <p>
+                Gunakan tombol "Ambil dari Web" untuk otomatisasi, <br/>
+                lalu upload bukti fisik sebelum konfirmasi.
+            </p>
+        </field>
+    </record>
+
+</odoo>
